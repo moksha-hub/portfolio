@@ -1,244 +1,122 @@
-import { motion } from 'framer-motion'
-import {
-  aboutParagraphs,
-  aboutTech,
-  experience,
-  featuredProjects,
-  profile,
-  repositories,
-} from '../data/portfolio'
+import { motion, useReducedMotion } from 'framer-motion'
+import { Link } from 'react-router-dom'
+import { notes, profile, projects } from '../data/portfolio'
+import { GitHubShowcase } from './GitHubShowcase'
+import { ResearchShowcase } from './ResearchShowcase'
+import { AILab } from './AILab'
 
-const fadeUp = {
-  initial: { opacity: 0, y: 24 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, amount: 0.18 },
-  transition: { duration: 0.68, ease: [0.22, 1, 0.36, 1] as const },
+export function SectionLabel({ children }: { children: string }) {
+  return <p className="section-label mono"><span aria-hidden="true" />{children}</p>
 }
 
-function ParticleStage() {
-  const particles = Array.from({ length: 14 }, (_, index) => ({
-    id: index,
-    size: 6 + (index % 3) * 4,
-    left: 14 + ((index * 19) % 68),
-    top: 12 + ((index * 11) % 72),
-    duration: 7 + (index % 4),
-    delay: index * 0.18,
-  }))
+export function NoteList() {
+  return <div className="note-list">{notes.map((note) => (
+    <Link className="note-row" to={'/notes/' + note.slug} key={note.slug}>
+      <span className="mono">{note.type}</span>
+      <div><h3>{note.title}</h3><p>{note.intro}</p></div>
+      <span className="arrow" aria-hidden="true">↗</span>
+    </Link>
+  ))}</div>
+}
 
-  return (
-    <div className="particle-stage" aria-hidden="true">
-      <div className="particle-orbit particle-orbit-one" />
-      <div className="particle-orbit particle-orbit-two" />
-      <div className="particle-center-glow" />
-      {particles.map((particle) => (
-        <motion.span
-          key={particle.id}
-          className="particle-dot"
-          style={{
-            width: particle.size,
-            height: particle.size,
-            left: `${particle.left}%`,
-            top: `${particle.top}%`,
-          }}
-          animate={{ y: [0, -14, 0], opacity: [0.28, 0.8, 0.28] }}
-          transition={{
-            duration: particle.duration,
-            delay: particle.delay,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }}
-        />
-      ))}
+function ProjectArt({ id }: { id: string }) {
+  return id === 'beatvector' ? (
+    <div className="project-art beat-art" aria-hidden="true">
+      <div className="art-head mono"><span>BeatVector</span><span>Acoustic fingerprint</span></div>
+      <div className="bars">
+        {Array.from({ length: 65 }, (_, i) => {
+          const envelope = Math.sin(i / 64 * Math.PI)
+          const height = 6 + envelope * (22 + 68 * Math.abs(Math.sin(i * 0.56) * Math.cos(i * 0.19)))
+          return <i key={i} style={{ height: height + '%', animationDelay: (i % 16) * -0.14 + 's' }} />
+        })}
+      </div>
+      <div className="art-foot mono"><span>DSP → Qdrant</span><span>384 dimensions</span></div>
+    </div>
+  ) : (
+    <div className="project-art fusion-art" aria-hidden="true">
+      <div className="art-head mono"><span>MM-HSD</span><span>Late fusion</span></div>
+      <div className="fusion-flow mono">
+        <div><span>Text · 768D</span><span>Audio · 1024D</span></div>
+        <span className="flow-lines" />
+        <strong>Fuse</strong><span className="flow-arrow">→</span><span>Classify</span>
+      </div>
+      <div className="art-foot mono"><span>Two modalities</span><span>5-fold CV</span></div>
     </div>
   )
 }
 
 export function HomePage() {
+  const reduced = useReducedMotion()
+
   return (
-    <div className="page-stack reference-structured-page">
-      <motion.section className="intro-section" id="intro" initial="initial" animate="animate">
-        <motion.div
-          className="intro-visual"
-          variants={{
-            initial: { opacity: 0, y: 24, scale: 0.985 },
-            animate: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.82, ease: [0.22, 1, 0.36, 1] } },
-          }}
-        >
-          <ParticleStage />
-        </motion.div>
-
-        <motion.div
-          className="intro-copy"
-          variants={{
-            initial: { opacity: 0, y: 24 },
-            animate: { opacity: 1, y: 0, transition: { duration: 0.78, delay: 0.05, ease: [0.22, 1, 0.36, 1] } },
-          }}
-        >
-          <span className="pill">{profile.badge}</span>
-          <div className="intro-heading">
-            <span className="intro-kicker">hi,</span>
-            <h1>
-              <span>{profile.name}</span>
-              <br />
-              <em>here.</em>
-            </h1>
-          </div>
-          <p className="intro-subcopy">{profile.heroTitle}</p>
-          <p className="hero-text hero-text-premium">{profile.heroCopy}</p>
-          <div className="hero-actions hero-actions-premium">
-            <a className="primary-button" href={`mailto:${profile.email}`}>
-              Say hello
-            </a>
-            <a className="secondary-button" href={profile.github} target="_blank" rel="noreferrer">
-              Explore GitHub
-            </a>
-          </div>
-        </motion.div>
-      </motion.section>
-
-      <motion.section className="about-section section-frame" id="about" {...fadeUp}>
-        <div className="section-header-block">
-          <span className="section-title">/ about me</span>
-        </div>
-        <div className="about-grid simple-two-column">
-          <div className="about-copy">
-            {aboutParagraphs.map((paragraph) => (
-              <p key={paragraph.text} className={paragraph.lead ? 'about-lead' : undefined}>
-                {paragraph.text}
-              </p>
-            ))}
-            <p className="about-tech-intro">Here are some technologies I have been working with:</p>
-            <ul className="about-tech-list">
-              {aboutTech.map((item, index) => (
-                <motion.li
-                  key={item}
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.4 }}
-                  transition={{ duration: 0.32, delay: index * 0.03, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {item}
-                </motion.li>
-              ))}
-            </ul>
-          </div>
-          <div className="about-aside simple-aside-text">
-            <span className="eyebrow">Current focus</span>
-            <strong>{profile.role}</strong>
-            <p>{profile.availability}</p>
+    <div className="wrap">
+      <section className="hero" id="about" tabIndex={-1} aria-labelledby="hero-title">
+        <div className="hero-copy">
+          <h1 id="hero-title" className="reveal">Mokshagna<br /><em>K.</em></h1>
+          <p className="hero-intro reveal">I’m a computer science student at <strong>Amrita Vishwa Vidyapeetham</strong>. I work on audio search and multimodal ML, and prototype chatbots and agents to see how different models behave.</p>
+          <div className="hero-actions reveal">
+            <Link className="button" to="/#projects">Explore my work <span aria-hidden="true">↘</span></Link>
+            <Link className="text-link" to="/#ai-lab">AI Lab <span aria-hidden="true">↘</span></Link>
           </div>
         </div>
-      </motion.section>
+        <GitHubShowcase />
+        <div className="hero-caption mono"><span>B.Tech · Computer Science and Engineering</span><span>India · Class of 2027</span></div>
+      </section>
 
-      <motion.section className="experience-section section-frame" id="experience" {...fadeUp}>
-        <div className="section-header-block">
-          <span className="section-title">/ experience</span>
-        </div>
-        <div className="experience-stack simple-stack">
-          {experience.map((item, index) => (
-            <motion.article
-              key={item.company}
-              className="experience-card"
-              initial={{ opacity: 0, x: -14 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.42, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div className="experience-topline">
-                <span className="experience-role">{item.role}</span>
-                <span className="experience-company">{item.company}</span>
+      <section className="section" id="projects" tabIndex={-1}>
+        <div className="section-heading"><div><SectionLabel>Projects</SectionLabel><h2>Selected work<span>.</span></h2></div><p>Audio retrieval, multimodal classification, and the systems behind them.</p></div>
+        <div className="projects">
+          {projects.map((project, index) => (
+            <motion.article className="project" key={project.id}
+              initial={reduced ? false : { opacity: 0.6, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.6, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}>
+              <ProjectArt id={project.id} />
+              <div className="project-copy">
+                <p className="mono project-label">{project.name} / {project.type}</p>
+                <h3>{project.title}</h3>
+                <p>{project.summary}</p>
+                <ul className="stack" aria-label="Technologies">{project.stack.map((item) => <li key={item}>{item}</li>)}</ul>
+                <a className="text-link" href={project.link}>View repository <span aria-hidden="true">↗</span></a>
               </div>
-              <div className="experience-period">{item.period}</div>
-              <ul className="experience-points">
-                {item.points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
             </motion.article>
           ))}
         </div>
-      </motion.section>
+      </section>
 
-      <motion.section className="projects-section section-frame" id="projects" {...fadeUp}>
-        <div className="section-header-block section-header-rowish">
-          <span className="section-title">/ projects</span>
-          <p>Selected work first, then supporting repositories that strengthen the story.</p>
-        </div>
+      <ResearchShowcase />
 
-        <div className="spotlight-projects simple-project-list">
-          {featuredProjects.map((project, index) => (
-            <motion.article
-              key={project.name}
-              className="spotlight-card"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.48, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div className="project-card-top">
-                <span className="project-category">{project.category}</span>
-                <a href={project.link} target="_blank" rel="noreferrer">
-                  Open project
-                </a>
-              </div>
-              <h2>{project.name}</h2>
-              <p className="project-tagline">{project.tagline}</p>
-              <p>{project.description}</p>
-              <ul className="chip-row">
-                {project.stack.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-              <p className="impact-note">{project.impact}</p>
-            </motion.article>
-          ))}
-        </div>
+      <AILab />
 
-        <div className="repo-grid compact-repo-grid simple-repo-grid">
-          {repositories.map((repo, index) => (
-            <motion.a
-              key={repo.name}
-              href={repo.link}
-              target="_blank"
-              rel="noreferrer"
-              className="repo-card simple-repo-item"
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.36, delay: index * 0.04, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div className="repo-topline">
-                <span>{repo.category}</span>
-                <span>{repo.language}</span>
-              </div>
-              <strong>{repo.name}</strong>
-              <p>{repo.description}</p>
-            </motion.a>
-          ))}
-        </div>
-      </motion.section>
+      <section className="section" id="notes" tabIndex={-1}>
+        <div className="section-heading"><div><SectionLabel>Writing</SectionLabel><h2>Field notes<span>.</span></h2></div><Link className="text-link" to="/notes">All notes ↗</Link></div>
+        <NoteList />
+      </section>
 
-      <motion.section className="contact-section section-frame" id="contact" {...fadeUp}>
-        <div className="contact-card simple-contact">
-          <div>
-            <span className="eyebrow">Let&apos;s build something sharp</span>
-            <h2>Available for internships, collaborations, and strong product work.</h2>
-            <p>
-              If you want someone who values simplicity, visual quality, and technical implementation,
-              I would love to connect.
-            </p>
-          </div>
-          <div className="contact-links">
-            <a href={`mailto:${profile.email}`}>{profile.email}</a>
-            <a href={profile.linkedin} target="_blank" rel="noreferrer">
-              LinkedIn
-            </a>
-            <a href={profile.github} target="_blank" rel="noreferrer">
-              GitHub
-            </a>
-          </div>
+      <section className="section experience" id="experience" tabIndex={-1} aria-labelledby="experience-title">
+        <div>
+          <h2 id="experience-title">Experience<span>.</span></h2>
+          <Link className="text-link" to="/skills">Skills and tools ↗</Link>
         </div>
-      </motion.section>
+        <div className="experience-timeline">
+          <article>
+            <p className="mono">Wyreflow Technologies</p>
+            <h3>Product Management Intern</h3>
+            <p>Used Figma to refine and finalize recruiting platform designs, researched recruiting products, and analyzed go-to-market options.</p>
+          </article>
+          <article>
+            <p className="mono">Open source · 2025</p>
+            <h3>Google Summer of Code</h3>
+            <p>Participated in Google Summer of Code. My open-source work includes backend systems, data processing, and reproducible documentation.</p>
+          </article>
+        </div>
+      </section>
+
+      <section className="section contact" id="contact" tabIndex={-1}>
+        <SectionLabel>Contact</SectionLabel>
+        <h2>Let’s talk<span>.</span></h2>
+        <a className="button" href={'mailto:' + profile.email}>Email me <span aria-hidden="true">↗</span></a>
+      </section>
     </div>
   )
 }

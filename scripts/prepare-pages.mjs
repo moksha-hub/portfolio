@@ -10,7 +10,7 @@ if (!existsSync(indexFile)) {
 
 copyFileSync(indexFile, join(distDir, '404.html'))
 
-for (const route of ['skills']) {
+for (const route of ['skills', 'notes', 'notes/searching-by-sound', 'notes/late-fusion']) {
   const routeDir = join(distDir, route)
   mkdirSync(routeDir, { recursive: true })
   copyFileSync(indexFile, join(routeDir, 'index.html'))
